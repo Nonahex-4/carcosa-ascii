@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carcosa – ASCII</title>
+<meta name="description" content="Animowana scena ASCII: Carcosa, Król w Żółci, Cthulhu, discordianizm. Jeden plik HTML, bez zależności.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#07060a;--tx:#d8c36a;--c0:#2f3b5e;--c1:#6b6a78;--c2:#ffd84a;--c3:#1f1834;--c4:#ffcf3a;--c5:#2f3b5e;--c6:#b99a2a;--c7:#c9a227;--c8:#efe6b8;--c9:#ff2a2a;--c10:#7aa35a;--c11:#9a6fc8}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;
+--bg:#e9ddb0;--tx:#2b2438;--c0:#5a6b8a;--c1:#8a7d4a;--c2:#a06a00;--c3:#2b2438;--c4:#8a5a00;--c5:#4a5a7a;--c6:#8a6b10;--c7:#6b4e00;--c8:#3a2e00;--c9:#b00000;--c10:#3d6b2a;--c11:#4a2f78}}
+:root[data-theme="light"]{color-scheme:light;
+--bg:#e9ddb0;--tx:#2b2438;--c0:#5a6b8a;--c1:#8a7d4a;--c2:#a06a00;--c3:#2b2438;--c4:#8a5a00;--c5:#4a5a7a;--c6:#8a6b10;--c7:#6b4e00;--c8:#3a2e00;--c9:#b00000;--c10:#3d6b2a;--c11:#4a2f78}
+html,body{height:100%;margin:0;background:var(--bg)}
+body{overflow:hidden}
+#stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+pre{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;line-height:1.05;white-space:pre;user-select:none;color:var(--c0)}
+pre span.c0{color:var(--c0)}pre span.c1{color:var(--c1)}pre span.c2{color:var(--c2)}pre span.c3{color:var(--c3)}
+pre span.c4{color:var(--c4)}pre span.c5{color:var(--c5)}pre span.c6{color:var(--c6)}pre span.c7{color:var(--c7)}
+pre span.c8{color:var(--c8)}pre span.c9{color:var(--c9)}pre span.c10{color:var(--c10)}pre span.c11{color:var(--c11)}
+.t{position:absolute;left:max(4%,12px);top:12px;pointer-events:none;color:var(--tx);font-family:Georgia,"Times New Roman",serif}
+.t h1{margin:0;font-weight:400;letter-spacing:.35em;font-size:clamp(18px,3vw,32px)}
+.t p{margin:.5em 0 0;max-width:34ch;font-size:clamp(11px,1.4vw,14px);line-height:1.5;opacity:.85}
+pre{transition:filter .6s}
+.b{position:absolute;bottom:10px;left:0;right:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 10px}
+.b button{font:13px Georgia,serif;color:var(--tx);background:var(--bg);border:1px solid var(--tx);padding:8px 12px;cursor:pointer;opacity:.85}
+.b button:hover{opacity:1}
+.b button:focus-visible{outline:2px solid var(--c9);outline-offset:2px}
+.b button[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
+@media (max-width:600px){.b button{font-size:11px;padding:6px 8px}}
+</style>
+</head>
+<body>
+<div id="stage">
+<pre id="scene" role="img" aria-label="Animacja ASCII: Carcosa o zmierzchu, dwa słońca, czarne jezioro, Król w Żółci w żółtym kapturze, macki, latające stworzenia i olbrzymi Cthulhu wynurzający się z wody."></pre>
+<div class="t"><h1>CARCOSA</h1><p>Dwa słońca nad jeziorem Hali. Na czarnej wodzie Król w Żółci stoi, straszna to rzecz, wpaść w ręce Boga żywego!</p></div>
+<div class="b"><button data-fx="lake">Zakłóć jezioro</button><button data-fx="sign">Żółty Znak</button><button data-fx="act2" aria-pressed="false">Akt II – Przemiana posągu</button><button data-fx="cth">CTHULHU FHTAGN</button><button data-fx="eris">Hail Eris</button><button data-fx="fnord">Fnord</button><button data-fx="curse">Przekleństwo</button></div>
+</div>
+<script>
+(()=>{
+const pre=document.getElementById('scene'),stage=document.getElementById('stage');
+const LH=1.05,MINC=84,MINR=40,MAXR=60;
+let W,H,fs,cwr,hor,cx,feet,hh,ty,suns,towers,stars,eyes,flyers,buf,col,t=0,surge=0;const fxT={cth:-1,eris:-1,fnord:-1,sign:-1,act2:-1,curse:-1};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HOOD=String.raw`
+         /^\
+        /   \
+       /     \
+      /  E E  \
+     |         |
+     |         |
+      \_______/
+    .-'       '-.
+`.split('\n').slice(1,-1);
+const CTN=31,CTR=26,MIR={'/':'\\','\\':'/','(':')',')':'('};
+const CTL=Array.from({length:CTR},(_,r)=>{const a=Array(CTN).fill(' ');
+ const s=(c,x)=>{for(let i=0;i<x.length;i++)a[c+i]=x[i]};
+ if(r===0)s(20,'.-"""""""""');else if(r===1)s(16,".-'");else if(r===2)s(13,".-'");else if(r===3)s(11,".'");
+ else if(r===4)s(10,'/');else if(r===5)s(9,'/');else if(r===6){s(8,'|');s(20,'E')}else if(r===7)s(8,'|');
+ else if(r===8)s(9,'\\');else if(r===9)s(10,'\\'+'_'.repeat(20));else s(Math.max(4,16-Math.floor((r-10)*.8)),'/');
+ return a});
+const ctRow=r=>[...CTL[r],...CTL[r].slice(0,CTN-1).reverse().map(c=>MIR[c]||c)];
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+function measure(){const s=document.createElement('span');s.textContent='M'.repeat(20);
+ s.style.cssText='position:absolute;visibility:hidden;white-space:pre;font:100px/1 '+getComputedStyle(pre).fontFamily;
+ document.body.appendChild(s);const r=s.getBoundingClientRect().width/2000;s.remove();return r||.6}
+function layout(){
+ cwr=cwr||measure();
+ const b=stage.getBoundingClientRect();
+ fs=Math.min(b.width/(MINC*cwr),b.height/(MINR*LH),22);
+ W=Math.floor(b.width/(fs*cwr));H=Math.min(MAXR,Math.floor(b.height/(fs*LH)));
+ pre.style.fontSize=fs+'px';
+ hor=Math.floor(H*.56);cx=W>>1;
+ hh=Math.max(24,Math.min(38,Math.floor(H*.62)));
+ feet=hor+Math.floor((H-hor)*.35);ty=feet-hh;
+ const r=rng(7);
+ suns=[W*.2,W*.8].map(x=>({x:Math.round(x),y:hor-7}));
+ towers=[];for(let x=0;x<W;){const w=3+Math.floor(r()*5),h=2+Math.floor(r()*r()*14);towers.push({x,w,h,sp:r()>.55});x+=w+Math.floor(r()*2)}
+ stars=Array.from({length:Math.floor(W*H/70)},()=>({x:Math.floor(r()*W),y:Math.floor(r()*Math.max(1,hor-2)),p:r()*6}));
+ eyes=Array.from({length:7},()=>({x:3+Math.floor(r()*(W-8)),y:hor+2+Math.floor(r()*(H-hor-3)),p:r()*6}));
+ flyers=Array.from({length:5},(_,i)=>({y:3+Math.floor(r()*Math.max(1,hor-10)),s:3+r()*5,o:r()*W,d:i%2?1:-1}));
+}
+const put=(x,y,c,k,f)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&x<W&&y>=0&&y<H&&(c!==' '||f)){buf[y][x]=c;col[y][x]=k}};
+const txt=(x,y,s,k)=>{for(let i=0;i<s.length;i++)put(x+i,y,s[i],k)};
+function tent(sx,sy,vx,vy,len,amp,ph,k,th){
+ let px=sx,py=sy;
+ for(let i=0;i<len;i++){
+  const q=i/len,x=sx+vx*i+Math.sin(t*1.3+ph+q*5)*amp*q,y=sy+vy*i*.55+Math.cos(t*1.1+ph+q*4)*amp*.3*q;
+  const dx=x-px,dy=(y-py)*2,a=Math.abs(dy)/(Math.abs(dx)+Math.abs(dy)+1e-6);
+  let c=a>.8?'|':a<.3?'~':(dx*dy>0?'\\':'/');
+  if(i===len-1)c='@';else if(th&&i%4===2)c='o';
+  put(x,y,c,k);if(th&&i<len-2)put(x+1,y,c==='o'?'.':c,k);
+  px=x;py=y;
+ }
+}
+function frame(){
+ buf=Array.from({length:H},()=>Array(W).fill(' '));col=Array.from({length:H},()=>Array(W).fill(0));
+ const S=1+surge;
+ for(const s of stars)if(Math.sin(t*1.5+s.p)>-.3)put(s.x,s.y,Math.sin(t*3+s.p)>.8?'*':'.',1);
+ for(const s of suns){const sy=s.y+(Math.sin(t*.1)+1)*1.5;
+  for(let dy=-6;dy<=6;dy++)for(let dx=-10;dx<=10;dx++){const d=(dx/6)**2+(dy/3)**2;
+   if(d<1)put(s.x+dx,sy+dy,d<.35?'@':d<.7?'O':'o',2);
+   else if(d<1.7&&Math.sin(dx*2+dy*5+t*3)>.6)put(s.x+dx,sy+dy,'.',2)}}
+ for(const f of flyers){const L=W+20,x=((f.o+f.d*t*f.s)%L+L)%L-10,y=f.y+Math.sin(t*2+f.o)*1.5;
+  txt(x-2,y,Math.floor(t*4+f.o)%2?'\\^w^/':'_/^w^\\_',11)}
+ for(const b of towers){
+  for(let x=0;x<b.w;x++)for(let y=0;y<b.h;y++){
+   const win=(x+y)%3===1&&x>0&&x<b.w-1&&((b.x*7+x*13+y*5)%11<4),lit=win&&Math.sin(t*.8+b.x+y)>-.8;
+   put(b.x+x,hor-1-y,lit?'.':'#',lit?4:3)}
+  if(b.sp)for(let y=0;y<4;y++)put(b.x+(b.w>>1),hor-1-b.h-y,y===3?'^':'|',3)}
+ for(let y=hor;y<H;y++){const d=y-hor+1;
+  for(let x=0;x<W;x++){const v=Math.sin(x*.35+t*1.1+d*1.7)+Math.sin(x*.13-t*.7+d*.9);
+   put(x,y,v>1.3?'~':v>.7?'-':v<-1.4?'.':' ',5,true)}}
+ for(const s of suns)for(let y=hor;y<H;y++){const d=y-hor+1,x0=s.x+Math.sin(t*1.5+d*.9)*(1+d*.12),hw=Math.max(1,6-d*.35);
+  for(let x=Math.round(x0-hw);x<=x0+hw;x++)if(Math.sin(x*7+d*3+t*3)>-.2)put(x,y,d%2?'-':'=',6)}
+ for(let y=feet+1;y<H;y++){const d=y-feet,w=Math.max(0,8-d*.4),x0=cx+Math.sin(t+d)*1.5;
+  for(let x=Math.round(x0-w);x<=x0+w;x++)if(Math.sin(x*5+d*2+t*2)>.3)put(x,y,':',7)}
+ for(const e of eyes){const v=Math.sin(t*.5+e.p);
+  if(v>.7){const k=Math.sin(t*7+e.p)>.92?'-':'o';put(e.x,e.y,k,9);put(e.x+2,e.y,k,9);if(v>.9)txt(e.x-1,e.y+1,'~~~~~',5)}}
+ const bl=(H-hor)*1.3+8;
+ tent(W*.07,H-1,.25,-1.5,bl*S*.9,5*S,0,10,1);
+ tent(W*.93,H-1,-.25,-1.5,bl*S*.9,5*S,2,10,1);
+ tent(W*.32,H-1,-.2,-1.5,bl*S*.5,4*S,4,11,1);
+ tent(W*.68,H-1,.2,-1.5,bl*S*.5,4*S,1,11,1);
+ {const p=t-fxT.sign;
+  if(fxT.sign>=0&&p<7){const k=Math.sin(p*6)>0?4:2,sy=Math.max(5,ty-4);
+   for(let a=0;a<6.28;a+=.22)put(cx+Math.cos(a)*10,sy+Math.sin(a)*4,'o',k);
+   for(let n=0;n<3;n++){const an=n*2.094+t*.8;for(let r=1;r<=8;r++)put(cx+Math.cos(an)*r*1.2,sy+Math.sin(an)*r*.48,r===8?'@':'*',k)}
+   put(cx,sy,'@',k)}
+  else if(p>=7)fxT.sign=-1}
+ const a2=fxT.act2>=0?(t-fxT.act2)%16:-1,prog=a2<0?-1:a2<1?0:a2<10?(a2-1)/9:a2<13?1:1-(a2-13)/3,rising=a2>=1&&a2<10,chips=[];
+ const kput=(x,y,c,k,f)=>{
+  if(a2>=0){
+   const h=(((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%1000)/1000*.6+Math.max(0,(y-ty)/hh)*.4;
+   if(h>prog){put(x,y,'█▓▒'[((Math.imul(x,31)+y*17)>>>0)%3],1,true);return}
+   if(rising&&prog-h<.1)chips.push([x,y+Math.round((prog-h)*90)]);
+   if(k===7&&c!=='/'&&c!=='\\')c='~S{}~'[Math.floor((Math.sin(x*.7+y*.45+t*3.2)+1)*2.49)];
+  }
+  put(x,y,c,k,f)};
+ const cr=hh-8;
+ for(let j=0;j<cr;j++){const p=j/(cr-1),hw=5+p*(cr+3),sw=Math.sin(t*.9+j*.25)*p*2.2,y=ty+8+j,l=Math.round(cx-hw+sw),r=Math.floor(cx+hw+sw);
+  for(let x=l;x<=r;x++){
+   if(j>cr-4&&Math.sin(x*1.7+j*2+t*2)>.35)continue;
+   kput(x,y,x===l?'/':x===r?'\\':'|:!;'[(x*3+j)%4],7)}}
+ HOOD.forEach((row,j)=>{
+  const a=row.search(/\S/),z=row.length-1;
+  for(let c=a;c<=z;c++){const ch=row[c];let k=7;
+   if(ch==='E'){kput(cx-10+c,ty+j,Math.sin(t*2)>.96?'-':surge>.3?'@':Math.sin(t*3)>0?'O':'o',9);continue}
+   if(ch===' '){kput(cx-10+c,ty+j,j<7?'#':'|',j<7?3:7,true);continue}
+   kput(cx-10+c,ty+j,ch,k,true)}});
+ for(const [x,y] of chips)if(y<feet+4)put(x,y,'▒',1);
+ if(a2>=0){const L='ŻADNEJ MASKI!';
+  [[Math.round(W*.13),1],[W-Math.round(W*.13),-1]].forEach(([mx,d],i)=>{
+   const an=d*t*2.6+i*3.1;txt(mx-L.length/2+Math.cos(an)*4,Math.round(H*.42)+Math.sin(an)*2.2,L,i?9:8)})}
+ {const p=t-fxT.cth;
+  if(fxT.cth>=0&&p<9){
+   const e=p<3?p/3:p<6?1:1-(p-6)/3,es=e*e*(3-2*e),wl=hor+Math.floor((H-hor)*.5),oy=wl-CTR+Math.round((1-es)*CTR);
+   for(let j=0;j<CTR;j++){const y=oy+j;if(y>=wl)break;
+    const row=ctRow(j),a=row.findIndex(c=>c!==' '),z=row.length-1-[...row].reverse().findIndex(c=>c!==' ');
+    if(a<0)continue;
+    for(let c=a;c<=z;c++){const ch=row[c];
+     if(ch==='E')put(cx-30+c,y,p>3&&p<6?'@':'O',9);
+     else if(ch===' ')put(cx-30+c,y,':',3,true);
+     else put(cx-30+c,y,ch,10,true)}}
+   if(es>.3){const by=oy+9;
+    for(let i=0;i<9;i++)tent(cx-8+i*2,by,(i-4)*.35,1.5,10+i%3*3,2.5,i*1.3,10,1);
+    tent(cx-14,oy+10,-1.3,-1.3,26,3,0,11,1);tent(cx+14,oy+10,1.3,-1.3,26,3,2,11,1);
+    tent(cx-18,oy+16,-1,.5,14,3,1,10,1);tent(cx+18,oy+16,1,.5,14,3,3,10,1)}
+   if(p>2.5&&p<6.5){txt(cx-13,1,'C T H U L H U   F H T A G N',9);surge=Math.max(surge,.5)}
+  }else if(p>=9)fxT.cth=-1}
+ {const p=t-fxT.eris;
+  if(fxT.eris>=0&&p<8){
+   const land=feet+3,ay=Math.round(Math.min(land,-3+p*p*5)+(p>2.6?Math.sin(p*3)*.7:0)),ax=cx+16,k=Math.sin(p*5)>0?2:4;
+   txt(ax-2,ay,' ,/ ',k);txt(ax-2,ay+1,'(@@)',k);txt(ax-2,ay+2," '' ",k);
+   if(p>2.6)txt(ax-4,ay+3,'KALLISTI',2);
+   if(p<6)txt(cx-4,3,'HAIL ERIS',2);
+   for(let i=0,n=Math.floor(W*H*.012);i<n;i++)put(Math.random()*W|0,Math.random()*H|0,'235'[Math.random()*3|0],2)
+  }else if(p>=8)fxT.eris=-1}
+ {const p=t-fxT.fnord;
+  if(fxT.fnord>=0&&p<6){const r=rng(Math.floor(t*5)*97+13);for(let i=0;i<7;i++)txt(Math.floor(r()*(W-6)),Math.floor(r()*(H-1)),'FNORD',i%2?1:8)}
+  else if(p>=6)fxT.fnord=-1}
+ {const p=t-fxT.curse;
+  if(fxT.curse>=0&&p<8){const L='NIGDY NIE PYTAJ LOVECRAFTA JAK NAZWAŁ KOTA!!!   ',PAL=[2,4,6,7,8,9,10,11];
+   for(let y=1;y<H-1;y+=2){const d=(y>>1)%2?1:-1,off=Math.floor(t*9*d),k=PAL[((y>>1)+Math.floor(t*6))%PAL.length];
+    for(let x=0;x<W;x++){const i=(((x+off)%L.length)+L.length)%L.length;put(x,y,L[i],k)}}
+  }else if(p>=8)fxT.curse=-1}
+ 
+ 
+}
+function draw(){
+ if(surge>.05){const n=Math.floor(surge*W*H*.015);for(let i=0;i<n;i++)put(Math.random()*W|0,Math.random()*H|0,'#%?$!/|'[Math.random()*7|0],4)}
+ pre.innerHTML=buf.map((row,y)=>{let s='',k=-1;
+  for(let x=0;x<W;x++){const c=col[y][x];if(c!==k){if(k>=0)s+='</span>';s+='<span class="c'+c+'">';k=c}s+=row[x]}
+  return s+'</span>'}).join('\n');
+}
+let last=0;
+function loop(ts){if(ts-last>66){last=ts;t+=.066;surge*=.95;frame();draw();
+ const p=t-fxT.cth;pre.style.transform=(fxT.cth>=0&&p>2.5&&p<6.5)||(fxT.curse>=0&&t-fxT.curse<8)?`translate(${(Math.random()*5-2.5).toFixed(1)}px,${(Math.random()*3-1.5).toFixed(1)}px)`:'';
+ pre.style.filter=fxT.eris>=0&&t-fxT.eris<8?'hue-rotate(140deg) saturate(1.5)':''}
+ requestAnimationFrame(loop)}
+layout();
+if(reduce){t=3;frame();draw()}
+else requestAnimationFrame(loop);
+const OFF={cth:4.5,eris:4,fnord:2,sign:2,act2:6,curse:2};
+document.querySelector('.b').addEventListener('click',e=>{
+ const k=e.target.dataset&&e.target.dataset.fx;if(!k)return;
+ if(k==='lake'){surge=1;if(reduce){frame();draw();surge=0}return}
+ if(k==='act2'){fxT.act2=fxT.act2>=0?-1:(reduce?t-OFF.act2:t);e.target.setAttribute('aria-pressed',String(fxT.act2>=0));if(reduce){frame();draw()}return}
+ fxT[k]=reduce?t-OFF[k]:t;
+ if(reduce){frame();draw()}});
+addEventListener('resize',()=>{layout();if(reduce){frame();draw()}});
+})();
+</script>
+</body>
+</html>
