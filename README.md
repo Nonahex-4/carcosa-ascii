@@ -2,6 +2,8 @@
 
 Animowana scena ASCII w jednym pliku HTML: Carcosa, Król w Żółci, czarne jezioro Hali, Cthulhu i motywy discordiańskie. Bez zależności, bez zapytań sieciowych.
 
+![Demo](demo.gif)
+
 ## Funkcje
 
 | Przycisk | Działanie |
